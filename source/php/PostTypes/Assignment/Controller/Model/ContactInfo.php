@@ -1,4 +1,4 @@
-<?php /** @noinspection FunctionSpreadingInspection */
+<?php
 
 namespace APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model;
 
@@ -10,48 +10,36 @@ class ContactInfo
     public function data(): array
     {
         $contacts = WP::getPostMeta('employer_contacts', []);
+        $details  = $this->details(is_array($contacts[0] ?? null) ? $contacts[0] : []);
 
-        $maybeWith =
-            static fn(bool $condition, callable $cb) => static fn(array $arr): array => $condition
-                ? $cb($arr)
-                : $arr;
+        if (empty($details)) {
+            return [];
+        }
 
-        $withContact = static fn(array $arr): array => $maybeWith(
-            ! empty($contacts),
-            static fn(array $arr) => array_merge($arr, [
-                'contact' => array_filter([
-                    [
-                        'value' => $contacts[0]['name'],
-                        'icon'  => 'person',
-                    ],
-                    [
-                        'value' => $contacts[0]['email'],
-                        'link'  => "mailto:{$contacts[0]['email']}",
-                        'icon'  => 'email',
-                    ],
-                    [
-                        'value' => (new PhoneNumber($contacts[0]['phone']))->toHumanReadable(),
-                        'link'  => (new PhoneNumber($contacts[0]['phone']))->toUri(),
-                        'icon'  => 'phone',
-                    ],
-                ], static fn($str) => ! empty($str['value'])),
-            ])
-        )($arr);
+        return [
+            'contact' => $details,
+            'title'   => __('Contact', API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
+        ];
+    }
 
-        $createContactData = static fn(array $arr): array => $maybeWith(
-            ! empty($arr),
-            static fn(array $arr) => array_merge($arr, [
-                'title' => __(
-                    'Contact',
-                    API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN
-                ),
-            ])
-        )($arr);
+    /**
+     * The contact's name, email and phone, leaving out the ones the contact lacks.
+     */
+    private function details(array $contact): array
+    {
+        $name  = $this->text($contact, 'name');
+        $email = $this->text($contact, 'email');
+        $phone = new PhoneNumber($this->text($contact, 'phone'));
 
-        return $createContactData(
-            $withContact(
-                []
-            )
-        );
+        return array_values(array_filter([
+            ['value' => $name, 'icon' => 'person'],
+            ['value' => $email, 'link' => "mailto:{$email}", 'icon' => 'email'],
+            ['value' => $phone->toHumanReadable(), 'link' => $phone->toUri(), 'icon' => 'phone'],
+        ], static fn(array $detail): bool => $detail['value'] !== ''));
+    }
+
+    private function text(array $contact, string $key): string
+    {
+        return is_scalar($contact[$key] ?? null) ? trim((string) $contact[$key]) : '';
     }
 }
