@@ -6,7 +6,7 @@
 
 @section('before-modal')
     @button([
-    'text' => 'lol',
+    'text' => $viewModel->heading,
     'color' => 'primary',
     'style' => 'filled',
     'attributeList' => ['data-open' => $viewModel->id],
