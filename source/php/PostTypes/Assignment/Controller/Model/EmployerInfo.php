@@ -12,10 +12,14 @@ class EmployerInfo
             'icon'  => $arr['icon'],
             'value' => $arr['value'],
         ];
-        $wrapValueWithAnchor = fn(array $arr): array => array_merge($arr, [
-            'value' => filter_var($arr['value'],
-                FILTER_VALIDATE_URL) ? "<a href='{$arr['value']}'>{$arr['value']}</a>" : $arr['value'],
-        ]);
+        $escapeValue         = static function (array $arr): array {
+            $href = filter_var($arr['value'], FILTER_VALIDATE_URL) ? esc_url($arr['value']) : '';
+            $text = esc_html($arr['value']);
+
+            return array_merge($arr, [
+                'value' => $href !== '' ? "<a href=\"{$href}\">{$text}</a>" : $text,
+            ]);
+        };
         $wrapValueWithLabel  = fn(array $arr): array => array_merge($arr, [
             'value' => ! empty($arr['label']) ? '<span>'.$arr['label'].':</span> '.$arr['value'] : $arr['value'],
         ]);
@@ -32,7 +36,7 @@ class EmployerInfo
             'employer'     =>
                 array_map($toString,
                     array_map($wrapValueWithLabel,
-                        array_map($wrapValueWithAnchor,
+                        array_map($escapeValue,
                             array_filter([
                                 [
                                     'label' => null,
