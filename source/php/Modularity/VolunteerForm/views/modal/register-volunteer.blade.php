@@ -22,6 +22,6 @@
 
 <div class="js-volunteer-form"
      data-labels='{{ json_encode($viewModel->registerVolunteerForm['labels'] ?? []) }}'
-     data-volunteer-api-uri={{ $viewModel->registerVolunteerForm['volunteerApiUri'] ?? '' }}
-     data-sign-out-url={{$viewModel->registerVolunteerForm['signOutUrl']}}></div>
+     data-volunteer-api-uri='{{ $viewModel->registerVolunteerForm['volunteerApiUri'] ?? '' }}'
+     data-sign-out-url='{{ $viewModel->registerVolunteerForm['signOutUrl'] }}'></div>
 @endmodal
