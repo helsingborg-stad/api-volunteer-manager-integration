@@ -8,8 +8,10 @@ use APIVolunteerManagerIntegration\Helper\HttpClient\HttpClientFactory;
 use APIVolunteerManagerIntegration\Helper\PluginManager\ActionHookSubscriber;
 use APIVolunteerManagerIntegration\Helper\PluginManager\FilterHookSubscriber;
 use APIVolunteerManagerIntegration\Helper\PluginManager\PluginManager;
+use APIVolunteerManagerIntegration\Helper\WP;
 use APIVolunteerManagerIntegration\Modularity\AssignmentForm\AssignmentForm;
 use APIVolunteerManagerIntegration\Modularity\VolunteerForm\VolunteerForm;
+use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\AssignmentCardFactory;
 use APIVolunteerManagerIntegration\Services\ACFService\ACFService;
 use APIVolunteerManagerIntegration\Services\ACFService\ACFServiceFactory;
 use APIVolunteerManagerIntegration\Services\AssetsService\Assets;
@@ -18,6 +20,8 @@ use APIVolunteerManagerIntegration\Services\MyPages\MyPages;
 use APIVolunteerManagerIntegration\Services\MyPages\MyPagesService;
 use APIVolunteerManagerIntegration\Services\WPService\WPService;
 use APIVolunteerManagerIntegration\Services\WPService\WPServiceFactory;
+use Municipio\Helper\Post;
+use Municipio\PostObject\PostObjectInterface;
 use ReflectionClass;
 use ReflectionException;
 
@@ -67,6 +71,10 @@ class Bootstrap implements FilterHookSubscriber, ActionHookSubscriber
         $DI->bind(PluginManager::class, $DI->make(PluginManager::class));
         $DI->bind(MyPages::class, new MyPagesService());
         $DI->bind(AssetsService::class, new Assets());
+        $DI->bind(AssignmentCardFactory::class, new AssignmentCardFactory(
+            static fn(PostObjectInterface $post) => WP::getPostMeta('employer_name', null, $post->getId()),
+            static fn(PostObjectInterface $post) => Post::getFeaturedImage($post->getId(), 'large'),
+        ));
 
         $plugin = $DI->resolve(PluginManager::class);
         $plugin->register($this);

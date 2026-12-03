@@ -5,19 +5,21 @@ namespace APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model;
 use APIVolunteerManagerIntegration\Helper\WP;
 use APIVolunteerManagerIntegration\Services\ACFService\ACFGetField;
 use APIVolunteerManagerIntegration\Services\MyPages\MyPages;
-use Municipio\Helper\Post;
 
 class LoginModal
 {
     private ACFGetField $acf;
     private MyPages $myPages;
+    private AssignmentCard $assignment;
 
     public function __construct(
         MyPages $myPages,
-        ACFGetField $acf
+        ACFGetField $acf,
+        AssignmentCard $assignment
     ) {
-        $this->myPages = $myPages;
-        $this->acf     = $acf;
+        $this->myPages    = $myPages;
+        $this->acf        = $acf;
+        $this->assignment = $assignment;
     }
 
     public function data(): array
@@ -29,11 +31,7 @@ class LoginModal
         return [
             'heading'         => __('Volunteer login', API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
             'closeButtonText' => __('Close', API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
-            'assignment'      => (object) [
-                'title'    => get_the_title(),
-                'employer' => WP::getPostMeta('employer_name', null),
-                'image'    => Post::getFeaturedImage(get_queried_object_id(), 'large'),
-            ],
+            'assignment'      => $this->assignment,
             'id'              => 'assignment-modal-'.(string) (get_queried_object_id()),
             'footer'          => (object) [
                 'heading' => __('Identify with Bank-ID/Freja eID', API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
