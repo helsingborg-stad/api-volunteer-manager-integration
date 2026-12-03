@@ -4,6 +4,7 @@ namespace APIVolunteerManagerIntegration\PostTypes\Assignment\Controller;
 
 use APIVolunteerManagerIntegration\Helper\WP;
 use APIVolunteerManagerIntegration\PostTypes\Assignment;
+use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\AssignmentCardFactory;
 use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\ContactInfo;
 use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\EmployerInfo;
 use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\LoginModal;
@@ -11,19 +12,23 @@ use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\SignUpI
 use APIVolunteerManagerIntegration\PostTypes\Assignment\Controller\Model\SignUpModal;
 use APIVolunteerManagerIntegration\Services\ACFService\ACFGetField;
 use APIVolunteerManagerIntegration\Services\MyPages\MyPages;
+use Municipio\PostObject\PostObjectInterface;
 
 class Single
 {
     public string $postType = '';
     private ACFGetField $acf;
     private MyPages $myPages;
+    private AssignmentCardFactory $assignmentCardFactory;
 
     public function __construct(
         MyPages $myPages,
-        ACFGetField $acf
+        ACFGetField $acf,
+        AssignmentCardFactory $assignmentCardFactory
     ) {
-        $this->myPages = $myPages;
-        $this->acf     = $acf;
+        $this->myPages               = $myPages;
+        $this->acf                   = $acf;
+        $this->assignmentCardFactory = $assignmentCardFactory;
 
         add_filter("Municipio/Template/{$this->postType()}/single/viewData", [$this, 'controller']);
         add_filter('the_content', [$this, 'replaceContentWithContentPieces'], 10, 1);
@@ -89,10 +94,16 @@ class Single
 
     public function controller(array $data): array
     {
+        if ( ! ($data['post'] ?? null) instanceof PostObjectInterface) {
+            return $data;
+        }
+
+        $assignmentCard = $this->assignmentCardFactory->create($data['post']);
+
         $data['volunteerAssignmentViewModel'] = [
             'signUpInfo'   => (new SignUpInfo())->data(),
-            'signUpModal'  => (new SignUpModal($this->myPages, $this->acf))->data(),
-            'loginModal'   => (new LoginModal($this->myPages, $this->acf))->data(),
+            'signUpModal'  => (new SignUpModal($this->myPages, $this->acf, $assignmentCard))->data(),
+            'loginModal'   => (new LoginModal($this->myPages, $this->acf, $assignmentCard))->data(),
             'contactInfo'  => (new ContactInfo())->data(),
             'employerInfo' => (new EmployerInfo())->data(),
         ];
