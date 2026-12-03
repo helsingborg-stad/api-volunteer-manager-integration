@@ -10,6 +10,7 @@
         <directory name="source/php/"/>
         <ignoreFiles>
             <directory name="vendor"/>
+            <file name="source/php/**/*Test.php"/>
         </ignoreFiles>
     </projectFiles>
     <stubs>
