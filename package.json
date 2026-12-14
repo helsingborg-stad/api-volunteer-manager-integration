@@ -1,6 +1,6 @@
 {
     "name": "@helsingborg-stad/api-volunteer-manager-integration",
-    "version": "5.2.9",
+    "version": "5.2.11",
     "description": "Frontend integration for api-volunteer-manager.",
     "main": "",
     "repository": {
