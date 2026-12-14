@@ -6,6 +6,7 @@ import { CircularProgress } from '@mui/material'
 import Stack from '../../components/stack/Stack'
 import { composeEventFns, parseValue, reportValidity, setValidity } from '../../util/event'
 import { tryFormatPhoneNumber, validatePhoneNumber } from '../../util/phone'
+import { sanitizeHtml } from '../../util/sanitize-html'
 
 interface VolunteerFormProps {
   volunteer: Volunteer
@@ -114,7 +115,7 @@ function VolunteerForm({
                       onChange={parseValue((v) => {
                         setAcceptVolunteerTerms(String(v).toLowerCase())
                       })}
-                      helperText={<div dangerouslySetInnerHTML={{__html: phrase('field_helper_text_volunteer_terms', '')}}/>}
+                      helperText={<div dangerouslySetInnerHTML={{ __html: sanitizeHtml(phrase('field_helper_text_volunteer_terms', '')) }}/>}
                       onBlur={reportValidity}
                       required
                       placeholder={phrase('select_placeholder', 'Select an option')}
@@ -127,7 +128,7 @@ function VolunteerForm({
 
 
         {!isSubmitted && phrase('form_terms', '').length > 0 ? (
-          <div dangerouslySetInnerHTML={{ __html: phrase('form_terms', '') }}></div>
+          <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(phrase('form_terms', '')) }}></div>
         ) : null}
         {!isSubmitted ? (
           <Button

@@ -9,6 +9,7 @@ import SignUpFields from './field-groups/SignUpFields'
 import { CircularProgress } from '@mui/material'
 import EmployerFields from './field-groups/EmployerFields'
 import Grid from '../../components/grid/Grid'
+import { sanitizeHtml } from '../../util/sanitize-html'
 
 interface AssignmentFormProps {
   formState: AssignmentInput
@@ -63,7 +64,7 @@ function AssignmentForm({
 
             {!isSubmitted && phrase('form_terms', '').length > 0 ? (
               <Grid col={12} className="u-margin__top--2">
-                <div dangerouslySetInnerHTML={{ __html: phrase('form_terms', '') }}></div>
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(phrase('form_terms', '')) }}></div>
               </Grid>
             ) : null}
 

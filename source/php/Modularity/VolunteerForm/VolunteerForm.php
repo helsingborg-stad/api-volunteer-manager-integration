@@ -61,7 +61,7 @@ class VolunteerForm extends \Modularity\Module
                     'volunteerApiUri'    => get_field('volunteer_manager_integration_api_uri', 'options'),
                     'volunteerAppSecret' => get_field('volunteer_manager_integration_app_secret', 'options'),
                     'labels'             => [
-                        'form_terms'                                    => get_field('form_terms', $this->ID) ?: '',
+                        'form_terms'                                    => wp_kses_post(get_field('form_terms', $this->ID) ?: ''),
                         'field_label_volunteer_phone'                   => __('Phone',
                             API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
                         'button_label_submit'                           => __('Submit',
@@ -92,7 +92,7 @@ class VolunteerForm extends \Modularity\Module
                             API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
                         'field_option_label_volunteer_terms_accept'     => __('I have read and agree to the terms and conditions for being a volunteer'                                ,
                             API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
-                        'field_helper_text_volunteer_terms'             => get_field('volunteer_terms', $this->ID) ?: '',
+                        'field_helper_text_volunteer_terms'             => wp_kses_post(get_field('volunteer_terms', $this->ID) ?: ''),
                     ],
                     'signOutUrl'         => $this->myPages->signOutUrl(),
                 ],
