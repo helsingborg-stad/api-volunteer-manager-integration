@@ -38,7 +38,7 @@ class AssignmentForm extends \Modularity\Module
             'volunteerApiUri'    => get_field('volunteer_manager_integration_api_uri', 'options'),
             'volunteerAppSecret' => get_field('volunteer_manager_integration_app_secret', 'options'),
             'labels'             => [
-                'form_terms'                                 => get_field('form_terms', $this->ID) ?: '',
+                'form_terms'                                 => wp_kses_post(get_field('form_terms', $this->ID) ?: ''),
                 'form_section_label_general'                 => __('Register Volunteer Assignment',
                     API_VOLUNTEER_MANAGER_INTEGRATION_TEXT_DOMAIN),
                 'form_section_description_general'           => '',

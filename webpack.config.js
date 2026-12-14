@@ -2,18 +2,14 @@ const dotenv = require('dotenv')
 const path = require('path')
 const { WebpackManifestPlugin } = require('webpack-manifest-plugin')
 const WebpackNotifierPlugin = require('webpack-notifier')
-const { CleanWebpackPlugin } = require('clean-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const RemoveEmptyScripts = require('webpack-remove-empty-scripts')
-const CssMinimizerWebpackPlugin = require('css-minimizer-webpack-plugin')
 const autoprefixer = require('autoprefixer')
-const { getIfUtils, removeEmpty } = require('webpack-config-utils')
-const HtmlWebpackPlugin = require('html-webpack-plugin')
-const { ifProduction, ifDevelopment } = getIfUtils(process.env.NODE_ENV)
+const isProduction = process.env.NODE_ENV === 'production'
 dotenv.config()
 
 module.exports = {
-  mode: ifProduction('production', 'development'),
+  mode: isProduction ? 'production' : 'development',
   /**
    * Add your entry files here
    */
@@ -31,6 +27,7 @@ module.exports = {
     filename: '[name].[contenthash].js',
     path: path.resolve(__dirname, 'dist'),
     publicPath: '',
+    clean: true,
   },
   /**
    * Define external dependencies here
@@ -61,9 +58,9 @@ module.exports = {
           },
           {
             loader: 'sass-loader',
+            // sass-loader outputs compressed CSS in production mode
             options: {},
           },
-          'import-glob-loader',
         ],
       },
       {
@@ -84,16 +81,12 @@ module.exports = {
   resolve: {
     extensions: ['.tsx', '.ts', '.js'],
   },
-  plugins: removeEmpty([
+  plugins: [
     /**
      * Fix CSS entry chunks generating js file
      */
     new RemoveEmptyScripts(),
 
-    /**
-     * Clean dist folder
-     */
-    new CleanWebpackPlugin(),
     /**
      * Output CSS files
      */
@@ -128,32 +121,7 @@ module.exports = {
      * Enable build OS notifications (when using watch command)
      */
     new WebpackNotifierPlugin({ alwaysNotify: true, skipFirstNotification: true }),
-
-    /**
-     * Minimize CSS assets
-     */
-    ifProduction(
-      new CssMinimizerWebpackPlugin({
-        minimizerOptions: {
-          preset: [
-            'default',
-            {
-              discardComments: { removeAll: true },
-            },
-          ],
-        },
-      }),
-    ),
-    /*    /!**
-         * HTML used by webpack dev server
-         *!/
-        ifDevelopment(
-          new HtmlWebpackPlugin({
-            template: './source/js/template.html.ejs',
-            env: process.env,
-          }),
-        ),*/
-  ]).filter(Boolean),
+  ],
   devtool: 'source-map',
   stats: { children: false },
 }
